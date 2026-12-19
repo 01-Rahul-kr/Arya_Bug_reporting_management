@@ -1,0 +1,4 @@
+/vendor/
+/writable/uploads/
+/writable/logs/*.log
+.env
