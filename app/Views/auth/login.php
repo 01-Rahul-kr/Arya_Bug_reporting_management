@@ -20,7 +20,9 @@
 
         <?php if (session()->getFlashdata('error')): ?>
             <div class="alert alert-danger">
-                <?= session()->getFlashdata('error') ?>
+                <?php foreach (session()->getFlashdata('error') as $err): ?>
+                    <p><?= esc($err) ?></p>
+                <?php endforeach; ?>
             </div>
         <?php endif; ?>
 
@@ -30,20 +32,22 @@
 
             <div class="mb-3">
                 <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control"
+                <input type="email" name="user_email" class="form-control"
                        placeholder="Enter your email" required>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Password</label>
-                <input type="password" name="password" class="form-control"
+                <input type="password" name="user_password" class="form-control"
                        placeholder="Enter your password" required>
             </div>
 
             <button type="submit" class="btn btn-primary w-100">
                 Login
             </button>
-
+              <div class="mt-3 text-center">
+                <p class="text-muted">Don't have an account? <a href="<?= base_url('register') ?>">Register here</a></p>
+              </div>
         </form>
 
     </div>

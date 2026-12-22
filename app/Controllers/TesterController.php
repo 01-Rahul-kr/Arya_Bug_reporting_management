@@ -4,17 +4,37 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
+use App\Models\DefectModel;
+use App\Models\UserModel;
 
 class TesterController extends BaseController
 {
     // Function to check if the user has the tester role
      private function checkTesterRole()
     {
-       if(!session()->has('user_role') || session()->get('user_role') !== 'tester'){
-            return redirect()->to('/login')->with('error', 'Access denied. You must be a tester to access this page.');
+       if(!session()->get('isLoggedIn') || session()->get('user_role') !== 'tester'){
+            return redirect()->to('/login');
         }
-        return view('tester/dashboard');
+        return null;
     }
+    public function dashboard()
+{
+    if ($response = $this->checkTesterRole()) {
+        return $response;
+    }
+
+    $defectModel = new DefectModel();
+    $userModel = new UserModel();
+
+    $data['user'] = session()->get('user_name');
+    $data['users'] = $userModel->select('user_id, user_name')->findAll();
+    $data['defects'] = $    defectModel
+        ->where('reported_by', session()->get('user_id'))
+        ->orderBy('defect_id', 'DESC')
+        ->findAll();
+
+    return view('tester/dashboard', $data);
+}
        //function to create a new defect
         public function createDefect()
         {
@@ -32,7 +52,11 @@ class TesterController extends BaseController
             $rules = [
                 'defect_title' => 'required|min_length[3]|max_length[100]',
                 'defect_description' => 'required|min_length[10]',
-                'defect_severity' => 'required|in_list[low,medium,high]',
+                'severity' => 'required|in_list[blocker,critical,major,minor]',
+                'priority' => 'required|in_list[low,medium,high]',
+                'defect_status' => 'required|in_list[New,Closed,Reopened]',
+                'steps_to_reproduce' => 'permit_empty',
+                'reported_by' => 'required|integer',
             ];
             if (!$this->validate($rules)) {
                 return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
@@ -41,8 +65,8 @@ class TesterController extends BaseController
             $defectModel->save([
                 'defect_title' => $this->request->getPost('defect_title'),
                 'defect_description' => $this->request->getPost('defect_description'),
-                'defect_severity' => $this->request->getPost('defect_severity'),
-                'defect_priority' => $this->request->getPost('defect_priority'),
+                'severity' => $this->request->getPost('severity'),
+                'priority' => $this->request->getPost('priority'),
                 'defect_status' => 'New',
                 'steps_to_reproduce' => $this->request->getPost('steps_to_reproduce'),
                 'reported_by' => session()->get('user_id'),

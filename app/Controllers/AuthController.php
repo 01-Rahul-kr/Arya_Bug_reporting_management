@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
+use App\Models\UserModel;
 
 class AuthController extends BaseController
 {
@@ -15,26 +16,31 @@ class AuthController extends BaseController
     public function register(){
         return view('auth/register');
     }
-    public function store(){
-        $rules = [
-            'user_name' => 'required|min_length[3]|max_length[50]',
-            'user_email' => 'required|valid_email|is_unique[users.user_email]',
-            'user_password' => 'required|min_length[6]',
-            'confirm_password' => 'required|matches[user_password]',
-            'user_role' => 'required|in_list[tester,developer,lead]',
-        ];
-        if(!this->Validate($rules)){
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-        }
-        $user = new UserModel();
-        $user->save([
-            'user_name' => $this->request->getPost('user_name'),
-            'user_email' => $this->request->getPost('user_email'),
-            'user_password' => password_hash($this->request->getPost('user_password'), PASSWORD_DEFAULT),
-            'user_role' => $this->request->getPost('user_role'),
-        ]);
-        return redirect()->to('/login')->with('success', 'Registration successful. Please login :).');
+    public function store()
+{
+    $rules = [
+        'user_name'        => 'required|min_length[3]|max_length[50]',
+        'user_email'       => 'required|valid_email|is_unique[users.user_email]',
+        'user_password'    => 'required|min_length[6]',
+        'confirm_password' => 'required|matches[user_password]',
+        'user_role'        => 'required|in_list[tester,developer,lead]',
+    ];
+
+    if (!$this->validate($rules)) {
+        // Send back to the registration page, not /login
+        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
     }
+
+    $user = new UserModel();
+    $user->save([
+        'user_name'     => $this->request->getPost('user_name'),
+        'user_email'    => $this->request->getPost('user_email'),
+        'user_password' => password_hash($this->request->getPost('user_password'), PASSWORD_DEFAULT),
+        'user_role'     => $this->request->getPost('user_role'),
+    ]);
+
+    return redirect()->to('/login')->with('success', 'Registration successful. Please login :).');
+}
     public function login(){
         return view('auth/login');
     }
@@ -52,13 +58,27 @@ class AuthController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Invalid email or password.');
         }
 
-        $this->session->set('user_id', $user['id']);
-        $this->session->set('user_name', $user['name']);
-        $this->session->set('user_role', $user['role']);
-        return redirect()->to('/dashboard');
+        session()->set([
+        'user_id' => $user['user_id'],
+        'user_name' => $user['user_name'],
+        'user_role' => $user['user_role'],
+        'isLoggedIn' => true
+    ]);
+
+        // Redirect based on user role
+        switch ($user['user_role']) {
+            case 'tester':
+                return redirect()->to('/tester/dashboard');
+            case 'developer':
+                return redirect()->to('/developer/dashboard');
+            case 'lead':
+                return redirect()->to('/lead/dashboard');
+            default:
+                return redirect()->to('/login')->with('error', 'Invalid user role.');
+        }
     }
     public function logout(){
-        $this->session->destroy();
+        session()->destroy();
         return redirect()->to('/login')->with('success', 'Logged out successfully.');
     }
 }
