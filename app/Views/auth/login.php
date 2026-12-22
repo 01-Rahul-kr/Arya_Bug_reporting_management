@@ -15,16 +15,25 @@
 
     <div class="card shadow p-4" style="width: 100%; max-width: 420px;">
 
-        <h2 class="text-center mb-2">BugTrack</h2>
+        <h2 class="text-center mb-2">Bug-Reporting-System</h2>
         <p class="text-center text-muted mb-4">Login to your account</p>
 
-        <?php if (session()->getFlashdata('error')): ?>
-            <div class="alert alert-danger">
-                <?php foreach (session()->getFlashdata('error') as $err): ?>
-                    <p><?= esc($err) ?></p>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+        <?php if (session()->getFlashdata('errors')): ?>
+    <div class="alert alert-danger">
+        <?php foreach (session()->getFlashdata('errors') as $err): ?>
+            <p><?= esc($err) ?></p>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+        <script>
+        setTimeout(function() {
+            let message = document.getElementById('flash');
+
+            if (message) {
+                message.remove();
+            }
+        }, 1500);
+        </script>
 
         <form action="<?= base_url('login') ?>" method="post">
 
@@ -35,7 +44,7 @@
                 <input type="email" name="user_email" class="form-control"
                        placeholder="Enter your email" required>
             </div>
-
+         
             <div class="mb-3">
                 <label class="form-label">Password</label>
                 <input type="password" name="user_password" class="form-control"

@@ -26,9 +26,9 @@ class TesterController extends BaseController
     $defectModel = new DefectModel();
     $userModel = new UserModel();
 
-    $data['user'] = session()->get('user_name');
+    $data['users'] = session()->get('user_name');
     $data['users'] = $userModel->select('user_id, user_name')->findAll();
-    $data['defects'] = $    defectModel
+    $data['defects'] = $defectModel
         ->where('reported_by', session()->get('user_id'))
         ->orderBy('defect_id', 'DESC')
         ->findAll();
@@ -41,7 +41,7 @@ class TesterController extends BaseController
             if($response = $this->checkTesterRole()){
                 return $response;
             }
-            return view('tester/create_defect');
+            return view('tester/dashboard', $data);
         }
         //function to store a new defect in the database
         public function storeDefect()

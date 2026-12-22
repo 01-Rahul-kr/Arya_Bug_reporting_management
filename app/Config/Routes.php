@@ -14,7 +14,7 @@ $routes->post('/login', 'AuthController::authenticate');
 $routes->get('/logout', 'AuthController::logout');     
 
 $routes->get('/tester/dashboard', 'TesterController::dashboard');
-$routes->post('/report-defect', 'TesterController::storeDefect');
+$routes->post('/report_defect', 'TesterController::storeDefect');
 
 
 $routes->get('/developer/dashboard', 'DeveloperController::dashboard');
