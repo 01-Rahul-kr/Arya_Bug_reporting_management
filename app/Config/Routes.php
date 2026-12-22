@@ -9,11 +9,12 @@ $routes->get('/', 'AuthController::index');
 
 $routes->get('/register', 'AuthController::register');
 $routes->post('/register', 'AuthController::store');   
-$routes->get('/login', 'AuthController::index');
-$routes->post('/login', 'AuthController::login');
+$routes->get('/login', 'AuthController::login');
+$routes->post('/login', 'AuthController::authenticate');
 $routes->get('/logout', 'AuthController::logout');     
 
 $routes->get('/tester/dashboard', 'TesterController::dashboard');
+$routes->post('/report-defect', 'TesterController::storeDefect');
 
 
 $routes->get('/developer/dashboard', 'DeveloperController::dashboard');
