@@ -44,39 +44,57 @@ class AuthController extends BaseController
     public function login(){
         return view('auth/login');
     }
-    public function authenticate(){
-        $rules = [
-            'user_email' => 'required|valid_email',
-            'user_password' => 'required',
-        ];
-        if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-        }
-        $UserModel = new UserModel();
-        $user = $UserModel->where('user_email', $this->request->getPost('user_email'))->first();
-        if (!$user || !password_verify($this->request->getPost('user_password'), $user['user_password'])) {
-            return redirect()->back()->withInput()->with('error', 'Invalid email or password.');
-        }
+    public function authenticate()
+{
+    $rules = [
+        'user_email' => 'required|valid_email',
+        'user_password' => 'required',
+    ];
 
-        session()->set([
+    if (!$this->validate($rules)) {
+        return redirect()->back()
+            ->withInput()
+            ->with('errors', $this->validator->getErrors());
+    }
+
+    $userModel = new UserModel();
+
+    $user = $userModel
+        ->where('user_email', $this->request->getPost('user_email'))->first();
+
+    if (!$user || !password_verify(
+        $this->request->getPost('user_password'),
+        $user['user_password']
+    )) {
+        return redirect()->back()
+            ->with('error', 'Invalid email or password.');
+    }
+
+    session()->set([
         'user_id' => $user['user_id'],
         'user_name' => $user['user_name'],
         'user_role' => $user['user_role'],
         'isLoggedIn' => true
     ]);
 
-        // Redirect based on user role
-        switch ($user['user_role']) {
-            case 'tester':
-                return redirect()->to('/tester/dashboard');
-            case 'developer':
-                return redirect()->to('/developer/dashboard');
-            case 'lead':
-                return redirect()->to('/lead/dashboard');
-            default:
-                return redirect()->to('/login')->with('error', 'Invalid user role.');
-        }
+    switch ($user['user_role']) {
+
+        case 'tester':
+            return redirect()->to('/tester/dashboard');
+
+        case 'developer':
+            return redirect()->to('/developer/dashboard');
+
+        case 'lead':
+            return redirect()->to('/lead/dashboard');
+
+        default:
+            session()->destroy();
+
+            return redirect()->to('/login')
+                ->with('error', 'Invalid user role.');
     }
+}
     public function logout(){
         session()->destroy();
         return redirect()->to('/login')->with('success', 'Logged out successfully.');

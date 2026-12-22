@@ -4,17 +4,38 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
+use App\Models\DefectModel;
+use App\Models\UserModel;
 
 class DeveloperController extends BaseController
 {
     // Function to check if the user has the developer role
     private function checkDeveloperRole()
     {
-       if(!session()->has('user_role') || session()->get('user_role') !== 'developer'){
-            return redirect()->to('/login')->with('error', 'Access denied. You must be a developer to access this page.');
+       if(!session()->get('isLoggedIn') || session()->get('user_role') !== 'developer'){
+            return redirect()->to('/login');
         }
-        return view('developer/dashboard');
+        return null;
     }
+    public function dashboard()
+{
+    if ($response = $this->checkDeveloperRole()) {
+        return $response;
+    }
+    
+    $defectModel = new DefectModel();
+    $userModel = new UserModel();
+
+    $data['users'] = session()->get('user_name');
+    $data['users'] = $userModel->select('user_id, user_name')->findAll();
+    $data['defects'] = $defectModel
+        ->where('reported_by', session()->get('user_id'))
+        ->orderBy('defect_id', 'DESC')
+        ->findAll();
+
+    return view('developer/dashboard', $data);
+}
+
     //function to update the status of a defect
      public function updateDefectStatus()
         {
