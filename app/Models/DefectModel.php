@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class DefectModel extends Model
 {
     protected $table            = 'defects';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'defect_id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = true;
@@ -19,7 +19,10 @@ class DefectModel extends Model
     'priority',
     'steps_to_reproduce',
     'defect_status',
-    'reported_by'
+    'reported_by',
+    'screenshot_path',
+    'resolved_by',
+    'status_message',
 ];
 
     protected bool $allowEmptyInserts = false;

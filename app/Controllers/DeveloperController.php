@@ -2,52 +2,93 @@
 
 namespace App\Controllers;
 
-use App\Controllers\BaseController;
-use CodeIgniter\HTTP\ResponseInterface;
+use App\Models\DefectAssignmentModel;
 use App\Models\DefectModel;
-use App\Models\UserModel;
 
 class DeveloperController extends BaseController
 {
-    // Function to check if the user has the developer role
     private function checkDeveloperRole()
     {
-       if(!session()->get('isLoggedIn') || session()->get('user_role') !== 'developer'){
+        if (!session()->get('isLoggedIn') || session()->get('user_role') !== 'developer') {
             return redirect()->to('/login');
         }
+
         return null;
     }
+
     public function dashboard()
-{
-    if ($response = $this->checkDeveloperRole()) {
-        return $response;
-    }
-    
-    $defectModel = new DefectModel();
-    $userModel = new UserModel();
-
-    $data['users'] = session()->get('user_name');
-    $data['users'] = $userModel->select('user_id, user_name')->findAll();
-    $data['defects'] = $defectModel
-        ->where('reported_by', session()->get('user_id'))
-        ->orderBy('defect_id', 'DESC')
-        ->findAll();
-
-    return view('developer/dashboard', $data);
-}
-
-    //function to update the status of a defect
-     public function updateDefectStatus()
-        {
-            //change the status of the defect to "In Progress" or "Resolved" based on the developer's action
-            if($response= $this->checkDeveloperRole()){
-            $defect_id = $this->request->getPost('defect_id');
-            $status = $this->request->getPost('defect_status');
-            $defectModel = new DefectModel();
-            $defectModel->update($defect_id, ['defect_status' => $status]);
-            return redirect()->back()->with('success', 'Defect status updated successfully.');
-            }
+    {
+        if ($response = $this->checkDeveloperRole()) {
+            return $response;
         }
 
-}
+        $assignments = (new DefectAssignmentModel())
+            ->where('developer_id', session()->get('user_id'))
+            ->findAll();
+        $defectIds = array_column($assignments, 'defect_id');
+        $defects = [];
 
+        if ($defectIds !== []) {
+            $defects = (new DefectModel())
+                ->whereIn('defect_id', $defectIds)
+                ->orderBy('defect_id', 'DESC')
+                ->findAll();
+        }
+
+        return view('developer/dashboard', [
+            'defects' => $defects,
+            'assignmentsByDefect' => array_column($assignments, null, 'defect_id'),
+            'assignedTo' => session()->get('user_name'),
+        ]);
+    }
+
+    public function updateDefectStatus()
+    {
+        if ($response = $this->checkDeveloperRole()) {
+            return $response;
+        }
+
+        $defectId = $this->request->getPost('defect_id');
+        $status = $this->request->getPost('defect_status');
+        $statusMessage = $this->request->getPost('status_message') ?? '';
+        if (
+            !is_string($defectId)
+            || !ctype_digit($defectId)
+            || !is_string($status)
+            || !is_string($statusMessage)
+            || !in_array($status, ['In Progress', 'Resolved'], true)
+        ) {
+            return redirect()->back()->with('error', 'Invalid ticket update.');
+        }
+        if (!$this->validate(['status_message' => 'permit_empty|max_length[2000]'])) {
+            return redirect()->back()->with('errors', $this->validator->getErrors());
+        }
+
+        $assignment = (new DefectAssignmentModel())
+            ->where('defect_id', (int) $defectId)
+            ->where('developer_id', session()->get('user_id'))
+            ->first();
+        if ($assignment === null) {
+            return redirect()->back()->with('error', 'This ticket is not assigned to you.');
+        }
+
+        $defectModel = new DefectModel();
+        $defect = $defectModel->find((int) $defectId);
+        if ($defect === null) {
+            return redirect()->back()->with('error', 'Ticket not found.');
+        }
+        if (in_array($defect['defect_status'], ['Resolved', 'Fixed', 'Closed'], true)) {
+            return redirect()->back()->with('error', 'This ticket is already resolved and its status is locked.');
+        }
+
+        if (!$defectModel->update((int) $defectId, [
+            'defect_status' => $status,
+            'resolved_by' => $status === 'Resolved' ? (int) session()->get('user_id') : null,
+            'status_message' => trim($statusMessage) === '' ? null : trim($statusMessage),
+        ])) {
+            return redirect()->back()->with('error', 'Could not update the ticket status.');
+        }
+
+        return redirect()->to('/developer/dashboard')->with('success', 'Ticket status updated.');
+    }
+}
