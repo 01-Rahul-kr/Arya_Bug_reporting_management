@@ -10,7 +10,7 @@ class AuthController extends BaseController
 {
      public function index()
         {
-                return view('auth/login');
+                return view('auth/home');
       }
     
     public function register(){
@@ -21,14 +21,20 @@ class AuthController extends BaseController
     $rules = [
         'user_name'        => 'required|min_length[3]|max_length[50]',
         'user_email'       => 'required|valid_email|is_unique[users.user_email]',
-        'user_password'    => 'required|min_length[6]',
+        'user_password'    => 'required|min_length[6]|regex_match[^(?=.*[A-Z])(?=.*[@#$%.&?]).+$]',
         'confirm_password' => 'required|matches[user_password]',
         'user_role'        => 'required|in_list[tester,developer,lead]',
     ];
 
-    if (!$this->validate($rules)) {
+    $messages = [
+        'user_email' => [
+            'is_unique' => 'User already exists.',
+        ],
+    ];
+
+    if (!$this->validate($rules, $messages)) {
         // Send back to the registration page, not /login
-        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        return redirect()->to(site_url('register'))->with('form_values', $this->request->getPost(['user_name', 'user_email', 'user_role']))->with('errors', $this->validator->getErrors());
     }
 
     $user = new UserModel();
@@ -52,9 +58,7 @@ class AuthController extends BaseController
     ];
 
     if (!$this->validate($rules)) {
-        return redirect()->back()
-            ->withInput()
-            ->with('errors', $this->validator->getErrors());
+        return redirect()->back() ->with('form_values', ['user_email' => $this->request->getPost('user_email')])->with('errors', $this->validator->getErrors());
     }
 
     $userModel = new UserModel();
@@ -67,6 +71,7 @@ class AuthController extends BaseController
         $user['user_password']
     )) {
         return redirect()->back()
+            ->with('form_values', ['user_email' => $this->request->getPost('user_email')])
             ->with('error', 'Invalid email or password.');
     }
 

@@ -6,8 +6,8 @@ use CodeIgniter\Model;
 
 class DefectAssignmentModel extends Model
 {
-    protected $table            = 'defectassignments';
-    protected $primaryKey       = 'id';
+    protected $table            = 'defect_assignments';
+    protected $primaryKey       = 'assignment_id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = true;
