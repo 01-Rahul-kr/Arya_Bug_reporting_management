@@ -8,44 +8,33 @@ $errors = session()->getFlashdata('errors');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tester Dashboard | Bug Tracker</title>
+    <title>Tester Dashboard | BugTrack</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
 </head>
-<body class="portal-body">
-    <nav class="navbar navbar-expand-lg portal-navbar shadow-sm">
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand brand-lockup" href="<?= base_url('/') ?>">
-                <span class="brand-mark">B</span><span>BugTrack</span><span class="portal-role-pill">Tester</span>
+            <a class="navbar-brand fw-bold" href="<?= base_url('/') ?>">
+                BugTrack <span class="badge bg-secondary ms-1">Tester</span>
             </a>
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3 ms-auto">
                 <span class="text-light small d-none d-sm-inline">Welcome, <strong><?= esc(session()->get('user_name') ?? 'Tester') ?></strong></span>
-                <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm rounded-pill px-3">Logout</a>
+                <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm">Logout</a>
             </div>
         </div>
     </nav>
 
-    <main class="portal-main">
-        <div class="portal-intro">
+    <main class="container page-container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <span class="eyebrow">Tester workspace</span>
-                <h1 class="portal-title mt-2 mb-2">Report a bug</h1>
-                <p class="portal-subtitle">Share clear details so your team can reproduce and fix the issue.</p>
+                <h1 class="h3 mb-1">Tester Dashboard</h1>
+                <p class="text-muted mb-0">Submit a new bug report or view your previous reports.</p>
             </div>
+            <a href="<?= base_url('tester/reports') ?>" class="btn btn-outline-primary">
+                My Bug Reports <span class="badge bg-primary ms-1"><?= esc($defectCount) ?></span>
+            </a>
         </div>
-
-        <section class="portal-card mb-4">
-            <div class="portal-card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                <div>
-                    <span class="eyebrow">Stay up to date</span>
-                    <h2 class="h5 fw-semibold mt-2 mb-1">Track your bug reports</h2>
-                    <p class="text-muted mb-0">See your submitted bugs, assigned developers, screenshots, and status updates.</p>
-                </div>
-                <a href="<?= base_url('tester/reports') ?>" class="btn btn-primary text-nowrap rounded-pill px-4">
-                    My Bug Reports <span class="badge bg-light text-primary ms-1"><?= esc($defectCount) ?></span>
-                </a>
-            </div>
-        </section>
 
         <?php if ($success): ?>
             <div class="alert alert-success"><?= esc($success) ?></div>
@@ -63,14 +52,11 @@ $errors = session()->getFlashdata('errors');
             </div>
         <?php endif; ?>
 
-        <section class="portal-card mb-4">
-            <div class="portal-card-header">
-                <div>
-                    <h2 class="h5 fw-bold mb-1">New bug report</h2>
-                    <p class="small text-muted mb-0">Fields marked as required must be completed.</p>
-                </div>
+        <div class="card">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Report a New Bug</h2>
             </div>
-            <div class="portal-card-body">
+            <div class="card-body">
                 <form action="<?= base_url('report_defect') ?>" method="post" enctype="multipart/form-data">
                     <?= csrf_field() ?>
                     <div class="row g-3">
@@ -100,21 +86,20 @@ $errors = session()->getFlashdata('errors');
                             <input type="file" class="form-control" id="screenshot" name="screenshot" accept="image/jpeg,image/png,image/gif,image/webp">
                         </div>
                         <div class="col-12">
-                            <label for="defect_description" class="form-label">What happened?</label>
+                            <label for="defect_description" class="form-label">Description</label>
                             <textarea class="form-control" id="defect_description" name="defect_description" rows="4" minlength="10" required></textarea>
                         </div>
                         <div class="col-12">
-                            <label for="steps_to_reproduce" class="form-label">Steps to reproduce <span class="text-muted">(optional)</span></label>
+                            <label for="steps_to_reproduce" class="form-label">Steps to Reproduce <span class="text-muted">(optional)</span></label>
                             <textarea class="form-control" id="steps_to_reproduce" name="steps_to_reproduce" rows="3" placeholder="1. Open...&#10;2. Select...&#10;3. Observe..."></textarea>
                         </div>
                         <div class="col-12">
-                            <button type="submit" class="btn btn-primary rounded-pill px-4">Submit bug report</button>
+                            <button type="submit" class="btn btn-primary">Submit Bug Report</button>
                         </div>
                     </div>
                 </form>
             </div>
-        </section>
-
+        </div>
     </main>
 </body>
 </html>
