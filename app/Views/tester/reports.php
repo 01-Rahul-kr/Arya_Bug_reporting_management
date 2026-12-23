@@ -7,31 +7,30 @@ $error = session()->getFlashdata('error');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Bug Reports | Bug Tracker</title>
+    <title>My Bug Reports | BugTrack</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
 </head>
-<body class="portal-body">
-    <nav class="navbar navbar-expand-lg portal-navbar shadow-sm">
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand brand-lockup" href="<?= base_url('/') ?>">
-                <span class="brand-mark">B</span><span>BugTrack</span><span class="portal-role-pill">Tester</span>
+            <a class="navbar-brand fw-bold" href="<?= base_url('/') ?>">
+                BugTrack <span class="badge bg-secondary ms-1">Tester</span>
             </a>
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3 ms-auto">
                 <span class="text-light small d-none d-sm-inline">Welcome, <strong><?= esc(session()->get('user_name') ?? 'Tester') ?></strong></span>
-                <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm rounded-pill px-3">Logout</a>
+                <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm">Logout</a>
             </div>
         </div>
     </nav>
 
-    <main class="portal-main">
-        <div class="portal-intro">
+    <main class="container page-container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <span class="eyebrow">Tester workspace</span>
-                <h1 class="portal-title mt-2 mb-2">My Bug Reports</h1>
-                <p class="portal-subtitle">Review your submitted bugs and track their progress.</p>
+                <h1 class="h3 mb-1">My Bug Reports</h1>
+                <p class="text-muted mb-0">View your submitted bugs and their current status.</p>
             </div>
-            <a href="<?= base_url('tester/dashboard') ?>" class="btn btn-outline-primary rounded-pill px-4">Report a bug</a>
+            <a href="<?= base_url('tester/dashboard') ?>" class="btn btn-primary">Report a Bug</a>
         </div>
 
         <?php if ($success): ?>
@@ -41,26 +40,23 @@ $error = session()->getFlashdata('error');
             <div class="alert alert-danger"><?= esc($error) ?></div>
         <?php endif; ?>
 
-        <section class="portal-card">
-            <div class="portal-card-header">
-                <div>
-                    <h2 class="h5 fw-bold mb-1">Submitted reports</h2>
-                    <p class="small text-muted mb-0">Your tickets, owners, and latest status updates.</p>
-                </div>
-                <span class="badge rounded-pill bg-light text-dark"><?= count($defects) ?> total</span>
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h2 class="h5 mb-0">Submitted Reports</h2>
+                <span class="badge bg-secondary"><?= count($defects) ?> total</span>
             </div>
             <div class="card-body p-0">
                 <?php if ($defects !== []): ?>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle portal-table">
+                        <table class="table table-bordered table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
                                     <th>ID</th>
-                                    <th>Bug details</th>
+                                    <th>Bug Details</th>
                                     <th>Severity</th>
                                     <th>Priority</th>
-                                    <th>Assigned to</th>
-                                    <th>Latest message</th>
+                                    <th>Assigned To</th>
+                                    <th>Latest Message</th>
                                     <th>Screenshot</th>
                                     <th>Reported</th>
                                     <th>Actions</th>
@@ -85,7 +81,7 @@ $error = session()->getFlashdata('error');
                                             && $assignment === null;
                                     ?>
                                     <tr>
-                                        <td class="fw-semibold">#<?= esc($defect['defect_id']) ?></td>
+                                        <td>#<?= esc($defect['defect_id']) ?></td>
                                         <td>
                                             <div class="fw-semibold"><?= esc($defect['defect_title']) ?></div>
                                             <div class="small text-muted"><?= esc($defect['defect_description']) ?></div>
@@ -108,19 +104,19 @@ $error = session()->getFlashdata('error');
                                             <?php endif; ?>
                                         </td>
                                         <td>
-                                            <?= !empty($defect['status_message']) ? nl2br(esc($defect['status_message'])) : '<span class="text-muted">&mdash;</span>' ?>
+                                            <?= !empty($defect['status_message']) ? nl2br(esc($defect['status_message'])) : '<span class="text-muted">-</span>' ?>
                                         </td>
                                         <td>
                                             <?php if (!empty($defect['screenshot_path'])): ?>
                                                 <a href="<?= base_url($defect['screenshot_path']) ?>" target="_blank" rel="noopener">View image</a>
                                             <?php else: ?>
-                                                <span class="text-muted">&mdash;</span>
+                                                <span class="text-muted">-</span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="small text-nowrap"><?= esc($defect['created_at'] ?? '') ?></td>
                                         <td>
                                             <?php if ($canManage): ?>
-                                                <div class="d-flex flex-column gap-2">
+                                                <div class="d-flex flex-column gap-1">
                                                     <a href="<?= base_url('tester/reports/' . $defect['defect_id'] . '/edit') ?>" class="btn btn-sm btn-outline-primary">Edit</a>
                                                     <form action="<?= base_url('tester/reports/' . $defect['defect_id'] . '/delete') ?>" method="post" onsubmit="return confirm('Delete this bug report?')">
                                                         <?= csrf_field() ?>
@@ -128,7 +124,7 @@ $error = session()->getFlashdata('error');
                                                     </form>
                                                 </div>
                                             <?php else: ?>
-                                                <span class="text-muted">&mdash;</span>
+                                                <span class="text-muted">-</span>
                                             <?php endif; ?>
                                         </td>
                                         <td><span class="badge <?= $statusClass ?>"><?= esc($defect['defect_status']) ?></span></td>
@@ -138,15 +134,13 @@ $error = session()->getFlashdata('error');
                         </table>
                     </div>
                 <?php else: ?>
-                    <div class="table-empty">
-                        <div class="feature-number mx-auto mb-3">0</div>
-                        <h3 class="h6 fw-bold">No reports yet</h3>
-                        <p class="mb-3">Your submitted bug reports will appear here.</p>
-                        <a href="<?= base_url('tester/dashboard') ?>" class="btn btn-primary rounded-pill px-4">Report a bug</a>
+                    <div class="p-4 text-center text-muted">
+                        <p class="mb-2">No bug reports submitted yet.</p>
+                        <a href="<?= base_url('tester/dashboard') ?>" class="btn btn-primary btn-sm">Report a Bug</a>
                     </div>
                 <?php endif; ?>
             </div>
-        </section>
+        </div>
     </main>
 </body>
 </html>

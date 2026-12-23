@@ -7,31 +7,30 @@ $error = session()->getFlashdata('error');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Bug Report | Bug Tracker</title>
+    <title>Edit Bug Report | BugTrack</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
 </head>
-<body class="portal-body">
-    <nav class="navbar navbar-expand-lg portal-navbar shadow-sm">
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand brand-lockup" href="<?= base_url('/') ?>">
-                <span class="brand-mark">B</span><span>BugTrack</span><span class="portal-role-pill">Tester</span>
+            <a class="navbar-brand fw-bold" href="<?= base_url('/') ?>">
+                BugTrack <span class="badge bg-secondary ms-1">Tester</span>
             </a>
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3 ms-auto">
                 <span class="text-light small d-none d-sm-inline">Welcome, <strong><?= esc(session()->get('user_name') ?? 'Tester') ?></strong></span>
-                <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm rounded-pill px-3">Logout</a>
+                <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm">Logout</a>
             </div>
         </div>
     </nav>
 
-    <main class="portal-main">
-        <div class="portal-intro">
+    <main class="container page-container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <span class="eyebrow">Tester workspace</span>
-                <h1 class="portal-title mt-2 mb-2">Edit bug report</h1>
-                <p class="portal-subtitle">Only new or reopened, unassigned reports can be edited.</p>
+                <h1 class="h3 mb-1">Edit Bug Report</h1>
+                <p class="text-muted mb-0">Only new or reopened, unassigned reports can be edited.</p>
             </div>
-            <a href="<?= base_url('tester/reports') ?>" class="btn btn-outline-primary rounded-pill px-4">Back to reports</a>
+            <a href="<?= base_url('tester/reports') ?>" class="btn btn-outline-secondary">Back to Reports</a>
         </div>
 
         <?php if ($error): ?>
@@ -47,8 +46,8 @@ $error = session()->getFlashdata('error');
             </div>
         <?php endif; ?>
 
-        <section class="portal-card">
-            <div class="portal-card-body">
+        <div class="card">
+            <div class="card-body">
                 <form action="<?= base_url('tester/reports/' . $defect['defect_id'] . '/update') ?>" method="post" enctype="multipart/form-data">
                     <?= csrf_field() ?>
                     <div class="row g-3">
@@ -73,28 +72,28 @@ $error = session()->getFlashdata('error');
                             </select>
                         </div>
                         <div class="col-md-8">
-                            <label for="screenshot" class="form-label">Replace screenshot <span class="text-muted">(optional, JPG/PNG/GIF/WebP, up to 5 MB)</span></label>
+                            <label for="screenshot" class="form-label">Replace Screenshot <span class="text-muted">(optional, JPG/PNG/GIF/WebP, up to 5 MB)</span></label>
                             <?php if (!empty($defect['screenshot_path'])): ?>
                                 <p class="small mb-2">Current: <a href="<?= base_url($defect['screenshot_path']) ?>" target="_blank" rel="noopener">View image</a></p>
                             <?php endif; ?>
                             <input type="file" class="form-control" id="screenshot" name="screenshot" accept="image/jpeg,image/png,image/gif,image/webp">
                         </div>
                         <div class="col-12">
-                            <label for="defect_description" class="form-label">What happened?</label>
+                            <label for="defect_description" class="form-label">Description</label>
                             <textarea class="form-control" id="defect_description" name="defect_description" rows="4" minlength="10" required><?= esc(old('defect_description', $defect['defect_description'])) ?></textarea>
                         </div>
                         <div class="col-12">
-                            <label for="steps_to_reproduce" class="form-label">Steps to reproduce <span class="text-muted">(optional)</span></label>
+                            <label for="steps_to_reproduce" class="form-label">Steps to Reproduce <span class="text-muted">(optional)</span></label>
                             <textarea class="form-control" id="steps_to_reproduce" name="steps_to_reproduce" rows="3"><?= esc(old('steps_to_reproduce', $defect['steps_to_reproduce'] ?? '')) ?></textarea>
                         </div>
                         <div class="col-12 d-flex gap-2">
-                            <button type="submit" class="btn btn-primary rounded-pill px-4">Save changes</button>
-                            <a href="<?= base_url('tester/reports') ?>" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="<?= base_url('tester/reports') ?>" class="btn btn-outline-secondary">Cancel</a>
                         </div>
                     </div>
                 </form>
             </div>
-        </section>
+        </div>
     </main>
 </body>
 </html>

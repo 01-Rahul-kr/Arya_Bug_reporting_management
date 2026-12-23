@@ -7,34 +7,30 @@ $error = session()->getFlashdata('error');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Team Lead Dashboard | Bug Tracker</title>
+    <title>Team Lead Dashboard | BugTrack</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
 </head>
-<body class="portal-body">
-    <nav class="navbar navbar-expand-lg portal-navbar shadow-sm">
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand brand-lockup" href="<?= base_url('/') ?>">
-                <span class="brand-mark">B</span><span>BugTrack</span><span class="portal-role-pill">Team Lead</span>
+            <a class="navbar-brand fw-bold" href="<?= base_url('/') ?>">
+                BugTrack <span class="badge bg-secondary ms-1">Team Lead</span>
             </a>
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3 ms-auto">
                 <span class="text-light small d-none d-sm-inline">Welcome, <strong><?= esc(session()->get('user_name') ?? 'Team Lead') ?></strong></span>
-                <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm rounded-pill px-3">Logout</a>
+                <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm">Logout</a>
             </div>
         </div>
     </nav>
 
-    <main class="portal-main">
-        <div class="portal-intro">
+    <main class="container page-container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <span class="eyebrow">Team lead workspace</span>
-                <h1 class="portal-title mt-2 mb-2">Bug triage</h1>
-                <p class="portal-subtitle">Review reports, choose an owner, and keep the team aligned.</p>
+                <h1 class="h3 mb-1">Team Lead Dashboard</h1>
+                <p class="text-muted mb-0">Review reported bugs and assign them to developers.</p>
             </div>
-            <div class="stat-card">
-                <span class="stat-label">Total bug reports</span>
-                <strong class="stat-value"><?= count($defects) ?></strong>
-            </div>
+            <span class="badge bg-primary fs-6">Total Bugs: <?= count($defects) ?></span>
         </div>
 
         <?php if ($success): ?>
@@ -44,29 +40,26 @@ $error = session()->getFlashdata('error');
             <div class="alert alert-danger"><?= esc($error) ?></div>
         <?php endif; ?>
 
-        <section class="portal-card">
-            <div class="portal-card-header">
-                <div>
-                    <h2 class="h5 fw-bold mb-1">All bug reports</h2>
-                    <p class="small text-muted mb-0">Assign open bugs or review resolved work.</p>
-                </div>
-                <span class="badge rounded-pill bg-light text-dark"><?= count($defects) ?> total</span>
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h2 class="h5 mb-0">All Bug Reports</h2>
+                <span class="badge bg-secondary"><?= count($defects) ?> total</span>
             </div>
             <div class="card-body p-0">
                 <?php if ($defects !== []): ?>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle portal-table">
+                        <table class="table table-bordered table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
                                     <th>ID</th>
-                                    <th>Bug details</th>
+                                    <th>Bug Details</th>
                                     <th>Severity</th>
                                     <th>Priority</th>
-                                    <th>Reported by</th>
+                                    <th>Reported By</th>
                                     <th>Screenshot</th>
                                     <th>Status</th>
-                                    <th>Latest message</th>
-                                    <th>Assigned developer</th>
+                                    <th>Latest Message</th>
+                                    <th>Assigned Developer</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -87,7 +80,7 @@ $error = session()->getFlashdata('error');
                                             : ($assignment['developer_id'] ?? null);
                                     ?>
                                     <tr>
-                                        <td class="fw-semibold">#<?= esc($defect['defect_id']) ?></td>
+                                        <td>#<?= esc($defect['defect_id']) ?></td>
                                         <td>
                                             <div class="fw-semibold"><?= esc($defect['defect_title']) ?></div>
                                             <div class="small text-muted"><?= esc($defect['defect_description']) ?></div>
@@ -105,12 +98,12 @@ $error = session()->getFlashdata('error');
                                             <?php if (!empty($defect['screenshot_path'])): ?>
                                                 <a href="<?= base_url($defect['screenshot_path']) ?>" target="_blank" rel="noopener">View image</a>
                                             <?php else: ?>
-                                                <span class="text-muted">&mdash;</span>
+                                                <span class="text-muted">-</span>
                                             <?php endif; ?>
                                         </td>
                                         <td><span class="badge <?= $statusClass ?>"><?= esc($defect['defect_status']) ?></span></td>
                                         <td>
-                                            <?= !empty($defect['status_message']) ? nl2br(esc($defect['status_message'])) : '<span class="text-muted">&mdash;</span>' ?>
+                                            <?= !empty($defect['status_message']) ? nl2br(esc($defect['status_message'])) : '<span class="text-muted">-</span>' ?>
                                         </td>
                                         <td>
                                             <?php if ($isFinal): ?>
@@ -168,14 +161,12 @@ $error = session()->getFlashdata('error');
                         </table>
                     </div>
                 <?php else: ?>
-                    <div class="table-empty">
-                        <div class="feature-number mx-auto mb-3">0</div>
-                        <h3 class="h6 fw-bold">No reports to review</h3>
-                        <p class="mb-0">New tester reports will appear here.</p>
+                    <div class="p-4 text-center text-muted">
+                        No bug reports to review yet.
                     </div>
                 <?php endif; ?>
             </div>
-        </section>
+        </div>
     </main>
 </body>
 </html>
