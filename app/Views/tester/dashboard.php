@@ -11,6 +11,7 @@ $errors = session()->getFlashdata('errors');
     <title>Tester Dashboard | BugTrack</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
+    <script src="<?= base_url('js/alerts.js') ?>" defer></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -36,19 +37,23 @@ $errors = session()->getFlashdata('errors');
             </a>
         </div>
 
-        <?php if ($success): ?>
-            <div class="alert alert-success"><?= esc($success) ?></div>
-        <?php endif; ?>
-        <?php if ($error): ?>
-            <div class="alert alert-danger"><?= esc($error) ?></div>
-        <?php endif; ?>
-        <?php if ($errors): ?>
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    <?php foreach ($errors as $validationError): ?>
-                        <li><?= esc($validationError) ?></li>
-                    <?php endforeach; ?>
-                </ul>
+        <?php if ($success || $error || $errors): ?>
+            <div class="timed-flash-alerts" aria-live="polite">
+                <?php if ($success): ?>
+                    <div class="alert alert-success auto-hide timed-flash-alert" role="status"><?= esc($success) ?></div>
+                <?php endif; ?>
+                <?php if ($error): ?>
+                    <div class="alert alert-danger auto-hide timed-flash-alert" role="alert"><?= esc($error) ?></div>
+                <?php endif; ?>
+                <?php if ($errors): ?>
+                    <div class="alert alert-danger auto-hide timed-flash-alert" role="alert">
+                        <ul class="mb-0">
+                            <?php foreach ($errors as $validationError): ?>
+                                <li><?= esc($validationError) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 

@@ -148,6 +148,48 @@ class TesterController extends BaseController
         ]);
     }
 
+    public function viewReport(string $defectId)
+    {
+        if ($response = $this->checkTesterRole()) {
+            return $response;
+        }
+
+        $defect = $this->findOwnedDefect($defectId);
+        if ($defect === null) {
+            return redirect()->to('/tester/reports')->with('error', 'Bug report not found.');
+        }
+
+        $assignment = (new DefectAssignmentModel())
+            ->where('defect_id', $defect['defect_id'])
+            ->first();
+        $assignedDeveloperId = $defect['defect_status'] === 'Resolved'
+            ? ($defect['resolved_by'] ?? $assignment['developer_id'] ?? null)
+            : ($assignment['developer_id'] ?? null);
+        $assignedDeveloper = $assignedDeveloperId === null
+            ? null
+            : (new UserModel())->select('user_id, user_name')->find($assignedDeveloperId);
+        $reporter = (new UserModel())
+            ->select('user_id, user_name')
+            ->find($defect['reported_by']);
+        $assignedTo = $defect['defect_status'] === 'Closed'
+            ? 'Unassigned'
+            : ($assignedDeveloperId === null
+                ? 'Not assigned yet'
+                : ($assignedDeveloper['user_name'] ?? 'Developer unavailable'));
+
+        return view('bugs/detail', [
+            'defect' => $defect,
+            'roleLabel' => 'Tester',
+            'backUrl' => 'tester/reports',
+            'backLabel' => 'Back to my reports',
+            'reporterName' => $reporter['user_name'] ?? 'Unknown user',
+            'assignedTo' => $assignedTo,
+            'editUrl' => $this->canManageDefect($defect)
+                ? 'tester/reports/' . $defect['defect_id'] . '/edit'
+                : null,
+        ]);
+    }
+
     public function editReport(string $defectId)
     {
         if ($response = $this->checkTesterRole()) {

@@ -16,7 +16,9 @@ class UserModel extends Model
     'user_name',
     'user_email',
     'user_password',
-    'user_role'
+    'user_role',
+    'google_id',
+    'facebook_id'
 ];
 
     protected bool $allowEmptyInserts = false;
