@@ -51,7 +51,8 @@ $formValues = session()->getFlashdata('form_values') ?? [];
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="user_password" class="form-label">Password</label>
-                            <input type="password" id="user_password" name="user_password" class="form-control" placeholder="At least 6 characters" autocomplete="new-password" required>
+                            <input type="password" id="user_password" name="user_password" class="form-control" placeholder="Enter a password" autocomplete="new-password" aria-describedby="password-requirements" required>
+                            <div id="password-requirements" class="form-text">At least 6 characters, with one uppercase letter and one special character (@, #, $, %, ., &amp; or ?).</div>
                         </div>
                         <div class="col-md-6">
                             <label for="confirm_password" class="form-label">Confirm Password</label>
@@ -76,5 +77,15 @@ $formValues = session()->getFlashdata('form_values') ?? [];
             </div>
         </div>
     </main>
+            <script>
+            setTimeout(function() {
+                const alerts = document.querySelectorAll('.auto-hide');
+
+                alerts.forEach(function(alert) {
+                    alert.style.display = 'none';
+                });
+            }, 2000);
+        </script>
+
 </body>
 </html>

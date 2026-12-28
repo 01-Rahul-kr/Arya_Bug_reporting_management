@@ -3,65 +3,250 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BugTrack | Bug Reporting System</title>
+
+    <title>BugTrack - Bug Tracking System</title>
+
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
+
+
+    <style>
+        body {
+            background-color: #f5f6fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background-color: #212529;
+        }
+
+        .hero-section {
+            background-color: #e9ecef;
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .hero-section h1 {
+            font-size: 38px;
+            font-weight: bold;
+        }
+
+        .hero-section p {
+            font-size: 18px;
+            color: #555;
+            max-width: 650px;
+            margin: 20px auto;
+        }
+
+        .feature-section {
+            padding: 60px 0;
+        }
+
+        .feature-card {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 25px;
+            height: 100%;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .feature-card h4 {
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            display: inline-block;
+            background-color: #0d6efd;
+            color: white;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            background-color: #212529;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
 </head>
+
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="<?= base_url('/') ?>">BugTrack</a>
-            <div class="d-flex gap-2 ms-auto">
-                <a href="<?= base_url('login') ?>" class="btn btn-outline-light btn-sm">Login</a>
-                <a href="<?= base_url('register') ?>" class="btn btn-primary btn-sm">Register</a>
+
+            <a class="navbar-brand fw-bold" href="<?= base_url('/') ?>">
+                BugTrack
+            </a>
+
+            <div>
+                <a href="<?= base_url('login') ?>"
+                   class="btn btn-outline-light btn-sm me-2">
+                    Login
+                </a>
+
+                <a href="<?= base_url('register') ?>"
+                   class="btn btn-primary btn-sm">
+                    Register
+                </a>
             </div>
+
         </div>
     </nav>
 
-    <main class="container py-5">
-        <div class="p-5 mb-4 bg-white border rounded text-center">
-            <h1 class="display-6 fw-bold">Bug Reporting &amp; Management System</h1>
-            <p class="lead text-muted mx-auto mb-4" style="max-width: 650px;">
-                A simple web application for testers, team leads, and developers to report, assign, and track software bugs.
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+
+        <div class="container">
+
+            <h1>Welcome to BugTrack</h1>
+
+            <p>
+                A simple Bug Tracking System that helps testers,
+                team leads and developers report, assign and
+                resolve software bugs efficiently.
             </p>
-            <div class="d-flex justify-content-center gap-2">
-                <a href="<?= base_url('login') ?>" class="btn btn-primary px-4">Login</a>
-                <a href="<?= base_url('register') ?>" class="btn btn-outline-secondary px-4">Create Account</a>
+
+            <div class="mt-4">
+
+                <a href="<?= base_url('register') ?>"
+                   class="btn btn-primary btn-lg me-2">
+                    Get Started
+                </a>
+
+                <a href="<?= base_url('login') ?>"
+                   class="btn btn-outline-dark btn-lg">
+                    Login
+                </a>
+
             </div>
+
         </div>
 
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h5 card-title">1. Tester</h2>
-                        <p class="card-text text-muted mb-0">Submit new bug reports with severity, priority, steps to reproduce, and screenshots.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h5 card-title">2. Team Lead</h2>
-                        <p class="card-text text-muted mb-0">Review reported bugs, assign them to developers, and reopen or close tickets.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h5 card-title">3. Developer</h2>
-                        <p class="card-text text-muted mb-0">View assigned bugs, update status to In Progress or Resolved, and leave status notes.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
+    </section>
 
-    <footer class="border-top bg-white py-3 mt-5">
-        <div class="container text-center text-muted small">
-            &copy; <?= date('Y') ?> BugTrack - Bug Reporting Management
+
+    <!-- Features Section -->
+    <section class="feature-section">
+
+        <div class="container">
+
+            <h2 class="text-center mb-2">
+                How BugTrack Works
+            </h2>
+
+            <p class="text-center text-muted mb-5">
+                Three roles working together to manage software bugs.
+            </p>
+
+            <div class="row g-4">
+
+                <!-- Tester -->
+                <div class="col-md-4">
+
+                    <div class="feature-card">
+
+                        <span class="step-number">1</span>
+
+                        <h4>Tester</h4>
+
+                        <p class="text-muted">
+                            Testers report bugs by providing
+                            a title, description, severity,
+                            priority and screenshots.
+                        </p>
+
+                        <p class="small text-primary">
+                            Report Bugs
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Team Lead -->
+                <div class="col-md-4">
+
+                    <div class="feature-card">
+
+                        <span class="step-number bg-success">2</span>
+
+                        <h4>Team Lead</h4>
+
+                        <p class="text-muted">
+                            Team leads review reported bugs
+                            and assign them to developers
+                            based on the issue.
+                        </p>
+
+                        <p class="small text-success">
+                            Review & Assign
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Developer -->
+                <div class="col-md-4">
+
+                    <div class="feature-card">
+
+                        <span class="step-number bg-warning text-dark">3</span>
+
+                        <h4>Developer</h4>
+
+                        <p class="text-muted">
+                            Developers work on assigned bugs,
+                            fix the issues and update
+                            their status.
+                        </p>
+
+                        <p class="small text-warning">
+                            Fix & Update
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <div class="container">
+
+            <p class="mb-0">
+                &copy; <?= date('Y') ?> BugTrack |
+                Bug Tracking and Management System
+            </p>
+
+        </div>
+
     </footer>
+
 </body>
 </html>

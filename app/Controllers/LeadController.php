@@ -42,6 +42,50 @@ class LeadController extends BaseController
         ]);
     }
 
+    public function viewDefect(string $defectId)
+    {
+        if ($response = $this->checkLeadRole()) {
+            return $response;
+        }
+
+        if (!ctype_digit($defectId) || (int) $defectId < 1) {
+            return redirect()->to('/lead/dashboard')->with('error', 'Bug report not found.');
+        }
+
+        $defect = (new DefectModel())->find((int) $defectId);
+        if ($defect === null) {
+            return redirect()->to('/lead/dashboard')->with('error', 'Bug report not found.');
+        }
+
+        $assignment = (new DefectAssignmentModel())
+            ->where('defect_id', (int) $defectId)
+            ->first();
+        $assignedDeveloperId = $defect['defect_status'] === 'Resolved'
+            ? ($defect['resolved_by'] ?? $assignment['developer_id'] ?? null)
+            : ($assignment['developer_id'] ?? null);
+        $reporter = (new UserModel())
+            ->select('user_id, user_name')
+            ->find($defect['reported_by']);
+        $assignedDeveloper = $assignedDeveloperId === null
+            ? null
+            : (new UserModel())->select('user_id, user_name')->find($assignedDeveloperId);
+        $assignedTo = $defect['defect_status'] === 'Closed'
+            ? 'Unassigned'
+            : ($assignedDeveloperId === null
+                ? 'Not assigned yet'
+                : ($assignedDeveloper['user_name'] ?? 'Developer unavailable'));
+
+        return view('bugs/detail', [
+            'defect' => $defect,
+            'roleLabel' => 'Team Lead',
+            'backUrl' => 'lead/dashboard',
+            'backLabel' => 'Back to dashboard',
+            'reporterName' => $reporter['user_name'] ?? 'Unknown user',
+            'assignedTo' => $assignedTo,
+            'editUrl' => null,
+        ]);
+    }
+
     public function assignDefect()
     {
         if ($response = $this->checkLeadRole()) {
@@ -58,16 +102,16 @@ class LeadController extends BaseController
             || (int) $defectId < 1
             || (int) $developerId < 1
         ) {
-            return redirect()->back()->with('error', 'Select a valid ticket and developer.');
+            return redirect()->back()->with('error', 'Select a valid bug and developer.');
         }
 
         $defectModel = new DefectModel();
         $defect = $defectModel->find((int) $defectId);
         if ($defect === null) {
-            return redirect()->back()->with('error', 'Ticket not found.');
+            return redirect()->back()->with('error', 'bug not found.');
         }
         if (in_array($defect['defect_status'], ['Resolved', 'Fixed', 'Closed'], true)) {
-            return redirect()->back()->with('error', 'Resolved tickets cannot be assigned or reassigned.');
+            return redirect()->back()->with('error', 'Resolved bug cannot be assigned or reassigned.');
         }
 
         $developer = (new UserModel())
@@ -104,16 +148,16 @@ class LeadController extends BaseController
         if (!$statusUpdated || !$db->transStatus()) {
             $db->transRollback();
 
-            return redirect()->back()->with('error', 'Could not assign the ticket. Please try again.');
+            return redirect()->back()->with('error', 'Could not assign the bug. Please try again.');
         }
 
         if (!$db->transCommit()) {
             $db->transRollback();
 
-            return redirect()->back()->with('error', 'Ticket assignment could not be committed.');
+            return redirect()->back()->with('error', 'bug assignment could not be committed.');
         }
 
-        return redirect()->to('/lead/dashboard')->with('success', 'Ticket assigned successfully.');
+        return redirect()->to('/lead/dashboard')->with('success', 'bug assigned successfully.');
     }
 
     public function reopenDefect()
@@ -124,27 +168,27 @@ class LeadController extends BaseController
 
         $defectId = $this->request->getPost('defect_id');
         if (!is_string($defectId) || !ctype_digit($defectId) || (int) $defectId < 1) {
-            return redirect()->back()->with('error', 'Select a valid ticket to reopen.');
+            return redirect()->back()->with('error', 'Select a valid bug to reopen.');
         }
 
         $defectModel = new DefectModel();
         $defect = $defectModel->find((int) $defectId);
         if ($defect === null) {
-            return redirect()->back()->with('error', 'Ticket not found.');
+            return redirect()->back()->with('error', 'bug not found.');
         }
         if (!in_array($defect['defect_status'], ['Resolved', 'Fixed', 'Closed'], true)) {
-            return redirect()->back()->with('error', 'Only resolved tickets can be reopened.');
+            return redirect()->back()->with('error', 'Only resolved bugs can be reopened.');
         }
 
         if (!$defectModel->update((int) $defectId, [
             'defect_status' => 'Reopened',
             'resolved_by' => null,
-            'status_message' => 'Ticket reopened by team lead for reassignment.',
+            'status_message' => 'bug reopened by team lead for reassignment.',
         ])) {
             return redirect()->back()->with('error', 'Could not reopen the ticket.');
         }
 
-        return redirect()->to('/lead/dashboard')->with('success', 'Ticket reopened. You can now reassign it.');
+        return redirect()->to('/lead/dashboard')->with('success', 'bug reopened. You can now reassign it.');
     }
 
     public function closeDefect()
@@ -155,16 +199,16 @@ class LeadController extends BaseController
 
         $defectId = $this->request->getPost('defect_id');
         if (!is_string($defectId) || !ctype_digit($defectId) || (int) $defectId < 1) {
-            return redirect()->back()->with('error', 'Select a valid ticket to close.');
+            return redirect()->back()->with('error', 'Select a valid bug to close.');
         }
 
         $defectModel = new DefectModel();
         $defect = $defectModel->find((int) $defectId);
         if ($defect === null) {
-            return redirect()->back()->with('error', 'Ticket not found.');
+            return redirect()->back()->with('error', 'Bug not found.');
         }
         if ($defect['defect_status'] === 'Closed') {
-            return redirect()->back()->with('error', 'This ticket is already closed.');
+            return redirect()->back()->with('error', 'This Bug is already closed.');
         }
 
         $assignmentModel = new DefectAssignmentModel();
@@ -186,15 +230,15 @@ class LeadController extends BaseController
         if (!$ticketClosed || !$db->transStatus()) {
             $db->transRollback();
 
-            return redirect()->back()->with('error', 'Could not close the ticket. Please try again.');
+            return redirect()->back()->with('error', 'Could not close the Bug. Please try again.');
         }
 
         if (!$db->transCommit()) {
             $db->transRollback();
 
-            return redirect()->back()->with('error', 'Ticket closure could not be committed.');
+            return redirect()->back()->with('error', 'Bug closure could not be committed.');
         }
 
-        return redirect()->to('/lead/dashboard')->with('success', 'Ticket closed and unassigned.');
+        return redirect()->to('/lead/dashboard')->with('success', 'Bug closed and unassigned.');
     }
 }

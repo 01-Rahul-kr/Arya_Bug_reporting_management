@@ -10,6 +10,7 @@ $error = session()->getFlashdata('error');
     <title>My Bug Reports | BugTrack</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
+    <script src="<?= base_url('js/alerts.js') ?>" defer></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -33,11 +34,15 @@ $error = session()->getFlashdata('error');
             <a href="<?= base_url('tester/dashboard') ?>" class="btn btn-primary">Report a Bug</a>
         </div>
 
-        <?php if ($success): ?>
-            <div class="alert alert-success"><?= esc($success) ?></div>
-        <?php endif; ?>
-        <?php if ($error): ?>
-            <div class="alert alert-danger"><?= esc($error) ?></div>
+        <?php if ($success || $error): ?>
+            <div class="timed-flash-alerts" aria-live="polite">
+                <?php if ($success): ?>
+                    <div class="alert alert-success auto-hide timed-flash-alert" role="status"><?= esc($success) ?></div>
+                <?php endif; ?>
+                <?php if ($error): ?>
+                    <div class="alert alert-danger auto-hide timed-flash-alert" role="alert"><?= esc($error) ?></div>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
 
         <div class="card">
@@ -52,19 +57,18 @@ $error = session()->getFlashdata('error');
                             <thead class="table-light">
                                 <tr>
                                     <th>ID</th>
-                                    <th>Bug Details</th>
+                                    <th>Bug Report</th>
                                     <th>Severity</th>
                                     <th>Priority</th>
                                     <th>Assigned To</th>
                                     <th>Latest Message</th>
-                                    <th>Screenshot</th>
                                     <th>Reported</th>
                                     <th>Actions</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($defects as $defect): ?>
+                                <?php foreach ($defects as $index => $defect): ?>
                                     <?php
                                         $statusClass = match (strtolower($defect['defect_status'])) {
                                             'new' => 'bg-primary',
@@ -81,16 +85,11 @@ $error = session()->getFlashdata('error');
                                             && $assignment === null;
                                     ?>
                                     <tr>
-                                        <td>#<?= esc($defect['defect_id']) ?></td>
+                                       <td><?= $index + 1 ?></td>
+
                                         <td>
                                             <div class="fw-semibold"><?= esc($defect['defect_title']) ?></div>
-                                            <div class="small text-muted"><?= esc($defect['defect_description']) ?></div>
-                                            <?php if (!empty($defect['steps_to_reproduce'])): ?>
-                                                <details class="small mt-1">
-                                                    <summary>Steps to reproduce</summary>
-                                                    <div><?= nl2br(esc($defect['steps_to_reproduce'])) ?></div>
-                                                </details>
-                                            <?php endif; ?>
+                                            <a href="<?= base_url('tester/reports/' . $defect['defect_id']) ?>" class="btn btn-sm btn-outline-primary mt-2">View details</a>
                                         </td>
                                         <td class="text-capitalize"><?= esc($defect['severity']) ?></td>
                                         <td class="text-capitalize"><?= esc($defect['priority']) ?></td>
@@ -105,13 +104,6 @@ $error = session()->getFlashdata('error');
                                         </td>
                                         <td>
                                             <?= !empty($defect['status_message']) ? nl2br(esc($defect['status_message'])) : '<span class="text-muted">-</span>' ?>
-                                        </td>
-                                        <td>
-                                            <?php if (!empty($defect['screenshot_path'])): ?>
-                                                <a href="<?= base_url($defect['screenshot_path']) ?>" target="_blank" rel="noopener">View image</a>
-                                            <?php else: ?>
-                                                <span class="text-muted">-</span>
-                                            <?php endif; ?>
                                         </td>
                                         <td class="small text-nowrap"><?= esc($defect['created_at'] ?? '') ?></td>
                                         <td>
@@ -142,5 +134,6 @@ $error = session()->getFlashdata('error');
             </div>
         </div>
     </main>
+    
 </body>
 </html>

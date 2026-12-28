@@ -10,13 +10,12 @@ $error = session()->getFlashdata('error');
     <title>Edit Bug Report | BugTrack</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
+    <script src="<?= base_url('js/alerts.js') ?>" defer></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="<?= base_url('/') ?>">
-                BugTrack <span class="badge bg-secondary ms-1">Tester</span>
-            </a>
+            <a class="navbar-brand fw-bold" href="<?= base_url('/') ?>">BugTrack <span class="badge bg-secondary ms-1">Tester</span></a>
             <div class="d-flex align-items-center gap-3 ms-auto">
                 <span class="text-light small d-none d-sm-inline">Welcome, <strong><?= esc(session()->get('user_name') ?? 'Tester') ?></strong></span>
                 <a href="<?= base_url('logout') ?>" class="btn btn-outline-light btn-sm">Logout</a>
@@ -33,16 +32,20 @@ $error = session()->getFlashdata('error');
             <a href="<?= base_url('tester/reports') ?>" class="btn btn-outline-secondary">Back to Reports</a>
         </div>
 
-        <?php if ($error): ?>
-            <div class="alert alert-danger"><?= esc($error) ?></div>
-        <?php endif; ?>
-        <?php if ($errors): ?>
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    <?php foreach ($errors as $validationError): ?>
-                        <li><?= esc($validationError) ?></li>
-                    <?php endforeach; ?>
-                </ul>
+        <?php if ($error || $errors): ?>
+            <div class="timed-flash-alerts" aria-live="polite">
+                <?php if ($error): ?>
+                    <div class="alert alert-danger auto-hide timed-flash-alert" role="alert"><?= esc($error) ?></div>
+                <?php endif; ?>
+                <?php if ($errors): ?>
+                    <div class="alert alert-danger auto-hide timed-flash-alert" role="alert">
+                        <ul class="mb-0">
+                            <?php foreach ($errors as $validationError): ?>
+                                <li><?= esc($validationError) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 

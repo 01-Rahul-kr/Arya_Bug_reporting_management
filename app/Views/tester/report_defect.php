@@ -4,9 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DefectForm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?= base_url('assets/css/bugtrack.css') ?>" rel="stylesheet">
+    <script src="<?= base_url('js/alerts.js') ?>" defer></script>
+
 </head>
-<body class= "bg-dark">
-    <div class="bg-white py-3 d-flex justify-content-between align-items-center">
+<body class="bg-dark">
+    <main class="container page-container py-4">
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white py-3">
                 <h3 class="h5 mb-0 fw-semibold">Report Defect</h3>
@@ -20,7 +24,6 @@
                             <label for="title" class="form-label fw-medium">Title</label>
                             <input type="text" class="form-control" name="defect_title" id="title" placeholder="Brief summary of the issue" required>
                         </div>
-                        <div class = "dropdown">
                         <div class="col-md-6">
                             <label for="reported_by" class="form-label fw-medium">Reported By</label>
                             <select class="form-select" name="reported_by" id="reported_by" required>
@@ -29,7 +32,6 @@
                                     <option value="<?= esc($user['user_id']) ?>"><?= esc($user['user_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                        </div>
                         </div>
                         <div class="col-md-4">
                             <label for="severity" class="form-label fw-medium">Severity</label>
@@ -76,5 +78,6 @@
                 </form>
             </div>
         </div>
+    </main>
 </body>
 </html>
